@@ -196,6 +196,7 @@ export const FormBasedTemplateAdoptionPlugin = (): EditorPlugin => ({
               editableImageTemplateBlocks.forEach(({ blocks }) => {
                 const block = blocks[0]!;
                 const fillBlock = engine.block.getFill(block);
+                if (fillBlock == null) return;
                 const uri =
                   engine.block.getSourceSet(
                     fillBlock,
@@ -226,6 +227,7 @@ export const FormBasedTemplateAdoptionPlugin = (): EditorPlugin => ({
                           blocks.map((blockToChange) => {
                             const fillToChange =
                               engine.block.getFill(blockToChange);
+                            if (fillToChange == null) return;
                             engine.block.setString(
                               fillToChange,
                               'fill/image/imageFileURI',
@@ -321,6 +323,7 @@ export const FormBasedTemplateAdoptionPlugin = (): EditorPlugin => ({
                   foundsColors!.forEach((foundColor) => {
                     if (foundColor.type === 'fill') {
                       const fill = engine.block.getFill(foundColor.id);
+                      if (fill == null) return;
                       engine.block.setColor(fill, 'fill/color/value', {
                         ...newValue,
                         a: foundColor.initialOpacity
@@ -350,7 +353,8 @@ export const FormBasedTemplateAdoptionPlugin = (): EditorPlugin => ({
     // Open the Panel
     // ========================================================================
 
-    cesdk.ui.openPanel('form-based-adaption', { closableByUser: false });
+    cesdk.panels.configure('form-based-adaption', { closable: false });
+    cesdk.panels.open('form-based-adaption');
   }
 });
 
