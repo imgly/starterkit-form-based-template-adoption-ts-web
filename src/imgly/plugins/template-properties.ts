@@ -44,10 +44,9 @@ export const readCurrentColor = (
 ): RGBAColor => {
   let color;
   if (found.type === 'fill') {
-    color = engine.block.getColor(
-      engine.block.getFill(found.id),
-      'fill/color/value'
-    );
+    const fill = engine.block.getFill(found.id);
+    if (fill == null) return found.color;
+    color = engine.block.getColor(fill, 'fill/color/value');
   } else if (found.type === 'stroke') {
     color = engine.block.getStrokeColor(found.id);
   } else {
@@ -63,11 +62,13 @@ export const getAllColors = (engine: CreativeEngine) => {
   const elementsWithTextColor: number[] = [];
 
   allElements.forEach((element) => {
+    const fill = engine.block.supportsFill(element)
+      ? engine.block.getFill(element)
+      : null;
     const withFillColor =
-      engine.block.supportsFill(element) &&
-      engine.block.isValid(engine.block.getFill(element)) &&
-      engine.block.getType(engine.block.getFill(element)) ===
-        '//ly.img.ubq/fill/color' &&
+      fill != null &&
+      engine.block.isValid(fill) &&
+      engine.block.getType(fill) === '//ly.img.ubq/fill/color' &&
       engine.block.isFillEnabled(element) &&
       !(engine.block.getType(element) === '//ly.img.ubq/text');
 
@@ -101,6 +102,7 @@ export const getAllColors = (engine: CreativeEngine) => {
 
   elementsWithFillColor.forEach((element) => {
     const fill = engine.block.getFill(element);
+    if (fill == null) return;
     const color = engine.block.getColor(fill, 'fill/color/value');
     if (!isRGBAColor(color)) return;
 
@@ -214,6 +216,7 @@ export function getTemplateImageBlocks(engine: CreativeEngine): number[] {
       if (!engine.block.supportsFill(block)) return false;
 
       const fillBlock = engine.block.getFill(block);
+      if (fillBlock == null) return false;
       const fillType = engine.block.getType(fillBlock);
       if (fillType !== '//ly.img.ubq/fill/image') return false;
 
